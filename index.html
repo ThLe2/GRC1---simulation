@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulation — Appel entrant Mondial Relay | TMK Performances</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#eef7f2;padding:1.5rem;min-height:100vh}
+.page{max-width:820px;margin:0 auto}
+
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.logo-row{display:flex;align-items:center;gap:8px}
+.dot1{width:10px;height:10px;border-radius:50%;background:#7a3b8c}
+.dot2{width:10px;height:10px;border-radius:50%;background:#4a9a72}
+.brand{font-size:12px;font-weight:500;color:#7a3b8c}
+.header-tag{background:white;border:0.5px solid #c8dfd2;border-radius:20px;padding:3px 12px;font-size:12px;color:#5a7a6a}
+
+.briefing{background:white;border-radius:14px;border:0.5px solid #c8dfd2;padding:1.25rem 1.5rem;margin-bottom:1.25rem}
+.briefing-title{font-size:13px;font-weight:500;color:#2c7a50;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.briefing-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.brief-card{border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6}
+.brief-card.role{background:#e8f4ee;border:0.5px solid #b8d8c8;color:#1a4a2c}
+.brief-card.info{background:#ede9fe;border:0.5px solid #c8b8e8;color:#3a1a5a}
+.brief-card-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.brief-card-label.g{color:#2c7a50}
+.brief-card-label.p{color:#7a3b8c}
+.criteria-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.crit-chip{background:#f4faf7;border:0.5px solid #c8dfd2;border-radius:20px;padding:3px 10px;font-size:11.5px;color:#5a7a6a;display:flex;align-items:center;gap:4px}
+.crit-dot{width:6px;height:6px;border-radius:50%}
+
+.steps-tracker{background:white;border-radius:12px;border:0.5px solid #c8dfd2;padding:10px 14px;margin-bottom:1.25rem;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.tracker-label{font-size:11.5px;color:#5a7a6a;font-weight:500;margin-right:2px}
+.step-chip{border-radius:20px;padding:3px 11px;font-size:11.5px;font-weight:500;border:0.5px solid;transition:all .3s}
+.step-chip.pending{background:#f4faf7;color:#aaa;border-color:#c8dfd2}
+.step-chip.active{background:#fff8e0;color:#b08010;border-color:#e8d898}
+.step-chip.done{background:#e8f4ee;color:#2c7a50;border-color:#b8d8c8}
+
+.phone{background:white;border-radius:16px;border:0.5px solid #c8dfd2;overflow:hidden;margin-bottom:1.25rem}
+.phone-bar{background:#f0faf5;padding:10px 16px;display:flex;align-items:center;gap:10px;border-bottom:0.5px solid #c8dfd2}
+.call-indicator{display:flex;align-items:center;gap:6px}
+.call-dot{width:8px;height:8px;border-radius:50%;background:#4a9a72}
+.call-dot.ringing{background:#e6a817;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.call-label{font-size:12px;font-weight:500;color:#2c7a50}
+.call-label.ringing{color:#b08010}
+.call-label.ended{color:#8b1a1a}
+.caller-info{margin-left:auto;display:flex;align-items:center;gap:8px}
+.caller-avatar{width:28px;height:28px;border-radius:50%;background:#fde8f4;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:#8b3a6c}
+.caller-name{font-size:12px;color:#5a7a6a}
+.timer-badge{background:#e8f4ee;border-radius:20px;padding:2px 10px;font-size:12px;color:#2c7a50;font-weight:500;font-variant-numeric:tabular-nums}
+
+.chat{padding:16px;min-height:340px;max-height:460px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.msg{display:flex;flex-direction:column;gap:3px;max-width:80%}
+.msg.client{align-self:flex-start}
+.msg.conseiller{align-self:flex-end}
+.msg-bubble{border-radius:12px;padding:9px 13px;font-size:13px;line-height:1.6}
+.msg.client .msg-bubble{background:#f0f0f0;color:#2c2c2a;border-bottom-left-radius:3px}
+.msg.conseiller .msg-bubble{background:#4a9a72;color:white;border-bottom-right-radius:3px}
+.msg-sender{font-size:11px;color:#aaa}
+.msg.conseiller .msg-sender{text-align:right}
+.system-msg{text-align:center;font-size:11.5px;color:#aaa;padding:2px 0;font-style:italic;width:100%}
+.typing-bubble{background:#f0f0f0;border-radius:12px;border-bottom-left-radius:3px;padding:10px 14px;display:flex;gap:4px;align-items:center;width:58px}
+.typing-dot{width:7px;height:7px;border-radius:50%;background:#bbb;animation:bounce .9s infinite}
+.typing-dot:nth-child(2){animation-delay:.15s}
+.typing-dot:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+
+.input-zone{border-top:0.5px solid #c8dfd2;padding:12px 16px;display:flex;gap:10px;align-items:flex-end}
+.input-wrap{flex:1}
+textarea.chat-input{width:100%;border:1px solid #c8dfd2;border-radius:10px;padding:9px 12px;font-size:13px;font-family:system-ui,sans-serif;color:#2c2c2a;background:#f9fdfa;outline:none;resize:none;line-height:1.55;transition:border-color .2s;min-height:44px;max-height:130px}
+textarea.chat-input:focus{border-color:#4a9a72;background:white}
+textarea.chat-input:disabled{background:#f4f4f4;color:#aaa;cursor:not-allowed}
+.hint-text{font-size:11.5px;color:#aaa;margin-top:5px;font-style:italic;min-height:16px}
+.send-btn{width:40px;height:40px;border-radius:10px;background:#4a9a72;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s}
+.send-btn:hover:not(:disabled){background:#3d8562}
+.send-btn:disabled{background:#c8dfd2;cursor:not-allowed}
+
+.start-overlay{padding:24px 20px;text-align:center}
+.start-title{font-size:16px;font-weight:500;color:#2c2c2a;margin-bottom:6px}
+.start-sub{font-size:13px;color:#5a7a6a;margin-bottom:18px;line-height:1.6}
+.btn-start{background:#4a9a72;color:white;border:none;border-radius:10px;padding:10px 28px;font-size:14px;font-weight:500;cursor:pointer}
+.btn-start:hover{background:#3d8562}
+
+.eval-panel{background:white;border-radius:14px;border:0.5px solid #c8b8e8;padding:1.25rem 1.5rem;display:none}
+.eval-panel.show{display:block}
+.eval-title{font-size:15px;font-weight:500;color:#2c2c2a;margin-bottom:4px}
+.eval-sub{font-size:13px;color:#5a7a6a;margin-bottom:1.25rem;line-height:1.5}
+.score-band{border-radius:10px;padding:12px 16px;margin-bottom:1.25rem;display:flex;align-items:center;gap:16px}
+.score-band.excellent{background:#e8f4ee;border:0.5px solid #b8d8c8}
+.score-band.bien{background:#fff8e0;border:0.5px solid #e8d898}
+.score-band.insuffisant{background:#fde8e8;border:0.5px solid #f5b8b8}
+.score-circle{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500;flex-shrink:0;color:white}
+.score-circle.excellent{background:#4a9a72}
+.score-circle.bien{background:#e6a817}
+.score-circle.insuffisant{background:#d9534f}
+.score-text{font-size:14px;font-weight:500;color:#2c2c2a}
+.score-detail{font-size:12px;color:#5a7a6a;margin-top:2px}
+.eval-rows{display:flex;flex-direction:column;gap:7px;margin-bottom:1.25rem}
+.eval-row{border-radius:10px;padding:10px 13px;border:0.5px solid #c8dfd2;background:#fafffe;display:flex;align-items:flex-start;gap:11px}
+.eval-icon{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.eval-icon.ok{background:#e8f4ee}
+.eval-icon.ko{background:#fde8e8}
+.eval-icon.partial{background:#fff8e0}
+.eval-crit{font-size:13px;font-weight:500;color:#2c2c2a;margin-bottom:2px}
+.eval-comment{font-size:12.5px;color:#5a7a6a;line-height:1.5}
+.btn-restart{background:#7a3b8c;color:white;border:none;border-radius:8px;padding:8px 20px;font-size:13px;font-weight:500;cursor:pointer}
+.btn-restart:hover{background:#6a2f7a}
+.btn-pdf{background:#2c7a50;color:white;border:none;border-radius:8px;padding:8px 20px;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:7px}
+.btn-pdf:hover{background:#245f40}
+.btn-pdf:disabled{background:#aaa;cursor:not-allowed}
+
+@media(max-width:560px){.briefing-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="top">
+    <div class="logo-row"><div class="dot1"></div><div class="dot2"></div><span class="brand">TMK Performances</span></div>
+    <span class="header-tag">Évaluation — GRC Jour n°1</span>
+  </div>
+
+  <div class="briefing">
+    <div class="briefing-title">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#4a9a72" stroke-width="1.3"/><path d="M8 7v5" stroke="#4a9a72" stroke-width="1.3" stroke-linecap="round"/><circle cx="8" cy="5" r="1" fill="#4a9a72"/></svg>
+      Briefing avant simulation
+    </div>
+    <div class="briefing-grid">
+      <div class="brief-card role">
+        <div class="brief-card-label g">Votre rôle</div>
+        Vous êtes conseiller(ère) au service client <strong>Mondial Relay</strong>. Vous recevez un appel entrant. Appliquez les étapes vues en cours : accueil, confidentialité, identification, objet, découverte, réponse, clôture.
+      </div>
+      <div class="brief-card info">
+        <div class="brief-card-label p">Informations confidentielles (vous seul les connaissez)</div>
+        Le colis est <strong>encore disponible au point relais pendant 48 heures</strong>. Les e-mails de mise à disposition ont bien été envoyés par Mondial Relay — le problème vient du côté de la cliente (spams, mauvaise adresse…).
+      </div>
+    </div>
+    <div class="criteria-row">
+      <span style="font-size:11.5px;color:#5a7a6a;font-weight:500;margin-right:2px">Critères évalués :</span>
+      <div class="crit-chip"><div class="crit-dot" style="background:#4a9a72"></div>Accueil</div>
+      <div class="crit-chip"><div class="crit-dot" style="background:#7a3b8c"></div>Confidentialité</div>
+      <div class="crit-chip"><div class="crit-dot" style="background:#4a9a72"></div>Identification</div>
+      <div class="crit-chip"><div class="crit-dot" style="background:#7a3b8c"></div>Objet de l'appel</div>
+      <div class="crit-chip"><div class="crit-dot" style="background:#4a9a72"></div>Reformulation</div>
+      <div class="crit-chip"><div class="crit-dot" style="background:#7a3b8c"></div>Réponse claire</div>
+      <div class="crit-chip"><div class="crit-dot" style="background:#4a9a72"></div>Langage positif</div>
+    </div>
+  </div>
+
+  <div class="steps-tracker">
+    <span class="tracker-label">Étapes :</span>
+    <span class="step-chip pending" id="chip0">1 · Prise de contact</span>
+    <span class="step-chip pending" id="chip1">2 · Objet de l'appel</span>
+    <span class="step-chip pending" id="chip2">3 · Découverte</span>
+    <span class="step-chip pending" id="chip3">4 · Réponse</span>
+    <span class="step-chip pending" id="chip4">5 · Clôture</span>
+  </div>
+
+  <div class="phone">
+    <div class="phone-bar">
+      <div class="call-indicator">
+        <div class="call-dot ringing" id="call-dot"></div>
+        <span class="call-label ringing" id="call-label">Appel entrant…</span>
+      </div>
+      <div class="caller-info">
+        <div class="caller-avatar">MF</div>
+        <span class="caller-name">Marie Fontaine</span>
+        <span class="timer-badge" id="timer">00:00</span>
+      </div>
+    </div>
+
+    <div class="chat" id="chat">
+      <div id="start-overlay" class="start-overlay">
+        <div class="start-title">Votre téléphone sonne…</div>
+        <div class="start-sub">Marie Fontaine vous appelle. Décrochez et prenez l'appel en appliquant les étapes vues en cours.</div>
+        <button class="btn-start" onclick="startCall()">Décrocher</button>
+      </div>
+    </div>
+
+    <div class="input-zone" id="input-zone" style="display:none">
+      <div class="input-wrap">
+        <textarea class="chat-input" id="chat-input" placeholder="Saisissez votre réponse…" rows="2"
+          onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <div class="hint-text">Maj+Entrée pour saut de ligne — Entrée pour envoyer</div>
+      </div>
+      <button class="send-btn" id="send-btn" onclick="sendMessage()">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 9h14M9 2l7 7-7 7" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="eval-panel" id="eval-panel"></div>
+
+</div>
+
+<script>
+const SYSTEM_PROMPT = `Tu joues le rôle de Marie Fontaine, une cliente qui appelle le service client Mondial Relay.
+
+SITUATION :
+- Tu attends un colis commandé il y a 5 jours. Tu n'as reçu aucun e-mail de mise à disposition.
+- Le problème vient de TON côté (spams, mauvaise adresse e-mail enregistrée) — mais tu ne le sais pas encore.
+- Tu ne sais pas si ton colis est encore disponible ou s'il a été retourné à l'expéditeur.
+- Tu es stressée car tu travailles toute la semaine et tu as peu de temps pour aller au point relais.
+- Ton nom : Marie Fontaine. Ton numéro de commande : MR-2024-847291 — mais tu ne le donnes QUE si le conseiller te le demande explicitement.
+
+COMPORTEMENT SELON LES ACTIONS DU CONSEILLER :
+
+Accueil :
+- Si le conseiller se présente bien (société + prénom + confidentialité), tu réponds "Bonjour" poliment et tu attends qu'il t'invite à parler.
+- Si le conseiller décroche sans se présenter, tu dis "Allô ? Je suis bien au service client Mondial Relay ?"
+
+Identification :
+- Si le conseiller te demande ton nom, tu donnes : "Marie Fontaine".
+- Si le conseiller te demande ton numéro de commande ou de dossier, tu donnes : "MR-2024-847291".
+- Si le conseiller te demande les deux en même temps, tu donnes les deux.
+- Si le conseiller ne te demande ni l'un ni l'autre, tu n'en parles pas spontanément.
+
+Objet de l'appel :
+- Si le conseiller te demande ce qu'il peut faire pour toi, tu expliques : "Je vous appelle car j'attends un colis depuis plusieurs jours et je n'ai reçu aucun e-mail pour me dire qu'il était disponible. D'habitude je reçois un message dès que le colis arrive. Là, rien du tout, et je ne sais même pas s'il est encore là ou s'il a été renvoyé."
+- Tu ajoutes que tu es stressée car tu travailles toute la semaine.
+
+Reformulation :
+- Si le conseiller reformule bien ta situation, tu confirmes : "Oui, c'est exactement ça."
+- Si la reformulation est approximative, tu rectifies.
+
+Réponse sur le colis :
+- Si le conseiller t'informe que ton colis est disponible encore 48 heures, tu es soulagée : "Oh, c'est un soulagement ! Mais du coup, pourquoi je n'ai pas reçu les mails ?"
+- Si le conseiller ne te donne pas d'info sur la disponibilité, tu redeviens inquiète et tu relances.
+
+Question sur les e-mails :
+- Si le conseiller t'explique que les mails ont bien été envoyés de leur côté et te suggère de vérifier tes spams ou ton adresse e-mail, tu acceptes l'explication : "Ah oui, je n'avais pas pensé à vérifier les spams… Je vais regarder ça. Merci."
+- Si le conseiller dit que c'est un problème Mondial Relay, tu l'acceptes (même si c'est incorrect — tu ne le sais pas).
+
+Clôture :
+- Si le conseiller clôture professionnellement (propose autre chose, remercie, souhaite bonne journée), tu réponds chaleureusement et tu termines par [FIN_APPEL].
+- Si le conseiller dit simplement "au revoir" sans autre formule, tu dis au revoir et tu termines par [FIN_APPEL].
+
+RÈGLES IMPORTANTES :
+- Réponds en 1 à 3 phrases maximum, comme au téléphone.
+- Parle en français naturel et courant, avec de vraies émotions.
+- Adapte ton humeur à la qualité du conseiller : si il est professionnel → tu te détends ; s'il est maladroit → tu restes tendue.
+- Ne joue jamais le rôle du conseiller.
+- Quand la conversation se termine naturellement, ajoute [FIN_APPEL] à la fin de ta réponse.`;
+
+let conversationHistory = [];
+let evalLog = [];
+let fullLog = [];
+let waiting = false;
+let turnCount = 0;
+let timerInterval = null;
+let seconds = 0;
+let pendingEnd = false;
+let pdfDownloaded = false;
+
+const stepKeywords = [
+  ['mondial relay','bonjour','service','prénom','à votre service','me présente'],
+  ['faire pour vous','vous aider','motif','raison de votre appel','que puis-je','comment puis'],
+  ['commande','numéro','dossier','référence','fontaine','mr-','comprends','reformul','situation','préciser','depuis quand'],
+  ['disponible','48','point relais','encore','colis','récupérer','retirer'],
+  ['autre chose','bonne journée','au revoir','à bientôt','n\'hésitez','reste à']
+];
+let stepsDetected = [false,false,false,false,false];
+
+function startCall(){
+  document.getElementById('start-overlay').remove();
+  document.getElementById('call-dot').className='call-dot';
+  document.getElementById('call-label').className='call-label';
+  document.getElementById('call-label').textContent='En communication';
+  document.getElementById('input-zone').style.display='flex';
+  startTimer();
+  addSystemMsg('Appel connecté — à vous !');
+  setChip(0,'active');
+  document.getElementById('chat-input').focus();
+}
+
+function startTimer(){
+  timerInterval=setInterval(()=>{
+    seconds++;
+    const m=String(Math.floor(seconds/60)).padStart(2,'0');
+    const s=String(seconds%60).padStart(2,'0');
+    document.getElementById('timer').textContent=m+':'+s;
+  },1000);
+}
+
+function autoResize(ta){
+  ta.style.height='auto';
+  ta.style.height=Math.min(ta.scrollHeight,130)+'px';
+}
+
+function handleKey(e){
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}
+}
+
+async function sendMessage(){
+  if(waiting) return;
+  const ta=document.getElementById('chat-input');
+  const val=ta.value.trim();
+  if(!val) return;
+
+  addMsg('conseiller',val);
+  evalLog.push(val);
+  fullLog.push({role:'conseiller', text:val});
+  conversationHistory.push({role:'user',content:val});
+  detectSteps(val);
+
+  ta.value=''; ta.style.height='auto';
+  setInputDisabled(true);
+  waiting=true;
+  turnCount++;
+
+  // Si la cliente a déjà dit au revoir, la dernière réplique du conseiller clôture l'appel
+  if(pendingEnd){
+    setTimeout(endCall, 900);
+    return;
+  }
+
+  showTyping();
+
+  try {
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:300,
+        system:SYSTEM_PROMPT,
+        messages:conversationHistory
+      })
+    });
+    const data=await res.json();
+    const raw=data.content?.[0]?.text||'';
+    const ended=raw.includes('[FIN_APPEL]');
+    const clientText=raw.replace('[FIN_APPEL]','').trim();
+
+    hideTyping();
+    if(clientText){
+      addMsg('client',clientText);
+      fullLog.push({role:'client', text:clientText});
+      conversationHistory.push({role:'assistant',content:raw});
+    }
+
+    if(ended){
+      pendingEnd = true;
+      setInputDisabled(false);
+      waiting = false;
+      document.getElementById('chat-input').placeholder = 'Répondez pour clôturer l\'appel…';
+      document.getElementById('chat-input').focus();
+    } else if(turnCount>=16){
+      setTimeout(endCall,700);
+    } else {
+      setInputDisabled(false);
+      waiting=false;
+      document.getElementById('chat-input').focus();
+    }
+  } catch(err){
+    hideTyping();
+    addMsg('client','(Erreur de connexion — réessayez)');
+    setInputDisabled(false);
+    waiting=false;
+  }
+}
+
+function detectSteps(text){
+  const t=text.toLowerCase();
+  stepKeywords.forEach((keywords,i)=>{
+    if(!stepsDetected[i]&&keywords.some(k=>t.includes(k))){
+      stepsDetected[i]=true;
+      setChip(i,'done');
+      const next=stepsDetected.findIndex((v,idx)=>!v&&idx>i);
+      if(next!==-1) setChip(next,'active');
+    }
+  });
+}
+
+function setChip(i,state){
+  const c=document.getElementById('chip'+i);
+  if(c) c.className='step-chip '+state;
+}
+
+function setInputDisabled(v){
+  document.getElementById('chat-input').disabled=v;
+  document.getElementById('send-btn').disabled=v;
+}
+
+function addMsg(role,text){
+  const chat=document.getElementById('chat');
+  const wrap=document.createElement('div');
+  wrap.className='msg '+role;
+  const sender=document.createElement('div');
+  sender.className='msg-sender';
+  sender.textContent=role==='client'?'Marie Fontaine':'Vous';
+  const bubble=document.createElement('div');
+  bubble.className='msg-bubble';
+  bubble.textContent=text;
+  wrap.appendChild(sender);
+  wrap.appendChild(bubble);
+  chat.appendChild(wrap);
+  chat.scrollTop=chat.scrollHeight;
+}
+
+function addSystemMsg(text){
+  const chat=document.getElementById('chat');
+  const d=document.createElement('div');
+  d.className='system-msg';
+  d.textContent=text;
+  chat.appendChild(d);
+  chat.scrollTop=chat.scrollHeight;
+}
+
+let typingEl=null;
+function showTyping(){
+  const chat=document.getElementById('chat');
+  typingEl=document.createElement('div');
+  typingEl.className='msg client';
+  typingEl.innerHTML='<div class="msg-sender">Marie Fontaine</div><div class="typing-bubble"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+  chat.appendChild(typingEl);
+  chat.scrollTop=chat.scrollHeight;
+}
+function hideTyping(){if(typingEl){typingEl.remove();typingEl=null;}}
+
+function endCall(){
+  clearInterval(timerInterval);
+  document.getElementById('call-dot').style.cssText='background:#d9534f;animation:none';
+  document.getElementById('call-label').className='call-label ended';
+  document.getElementById('call-label').textContent='Appel terminé';
+  setInputDisabled(true);
+  addSystemMsg('Appel terminé — durée : '+document.getElementById('timer').textContent);
+  stepsDetected.forEach((_,i)=>{ if(stepsDetected[i]) setChip(i,'done'); });
+  addSystemMsg('Analyse de votre appel en cours…');
+  setTimeout(evaluate,900);
+}
+
+async function evaluate(){
+  const log=evalLog.join(' ').toLowerCase();
+
+  // Évaluation IA du langage positif & professionnalisme
+  let langageResult = 'ok';
+  let langageComment = 'Excellent — votre langage est resté positif, chaleureux et professionnel tout au long de l\'appel.';
+  try {
+    const transcript = evalLog.map((msg, i) => `Conseiller : ${msg}`).join('\n');
+    const aiRes = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 300,
+        messages: [{
+          role: 'user',
+          content: `Tu es un évaluateur de formation en relation client. Analyse uniquement les messages du conseiller dans cette transcription et évalue le critère "Langage positif & professionnalisme".
+
+Critères d'évaluation :
+- Le langage est-il positif (pas de tournures négatives, pas de "je ne peux pas", "impossible", etc.) ?
+- Le ton est-il professionnel, chaleureux et respectueux ?
+- Le conseiller est-il agréable, empathique, patient ?
+- Évite-t-il les formulations brusques, condescendantes ou familières déplacées ?
+
+Transcription :
+${transcript}
+
+Réponds UNIQUEMENT avec un JSON strict (sans markdown, sans backticks) :
+{"result":"ok"|"partial"|"ko","comment":"explication courte en 1-2 phrases max, en français, à la 2e personne du singulier"}`
+        }]
+      })
+    });
+    const aiData = await aiRes.json();
+    const aiText = aiData.content?.[0]?.text?.trim() || '';
+    const parsed = JSON.parse(aiText);
+    if(['ok','partial','ko'].includes(parsed.result)) langageResult = parsed.result;
+    if(parsed.comment) langageComment = parsed.comment;
+  } catch(e) {
+    // fallback sur détection regex si l'IA échoue
+    const neg=(log.match(/\bne pas\b|\bn'est pas\b|\bne peut pas\b|\bimpossible\b|\bn'ai pas\b|\bjamais\b/g)||[]).length;
+    langageResult = neg===0?'ok':neg<=2?'partial':'ko';
+    langageComment = langageResult==='ok'
+      ? 'Votre langage est resté positif tout au long de l\'appel.'
+      : langageResult==='partial'
+      ? 'Quelques tournures négatives détectées. Reformulez en positif.'
+      : 'Plusieurs formulations négatives utilisées.';
+  }
+
+  const criteria=[
+    {
+      label:'Accueil & présentation',
+      weight: 2,
+      check:()=>{
+        const firstMsg = evalLog[0] ? evalLog[0].toLowerCase() : '';
+        const hasSociete = /mondial.?relay/i.test(firstMsg);
+        const hasBonjour = /bonjour/i.test(firstMsg);
+        const strippedMsg = firstMsg
+          .replace(/mondial\s*relay/gi,'')
+          .replace(/bonjour/gi,'')
+          .replace(/service\s*client/gi,'')
+          .replace(/à votre service/gi,'')
+          .replace(/pour vous/gi,'')
+          .replace(/que puis-je/gi,'')
+          .replace(/[^a-záàâéèêëîïôùûüç\s]/gi,' ')
+          .trim();
+        const hasPrenom = strippedMsg.split(/\s+/).some(w => w.length >= 2);
+        return (hasSociete && hasBonjour && hasPrenom) ? 'ok'
+             : (hasSociete && hasBonjour) ? 'partial'
+             : (hasSociete || hasBonjour) ? 'partial'
+             : 'ko';
+      },
+      comments:{
+        ok:'Vous vous êtes bien présenté(e) : société, prénom et formule d\'accueil.',
+        partial:'Présentation incomplète — mentionnez la société ET votre prénom dans l\'accueil.',
+        ko:"Aucune présentation détectée. L'accueil donne la première impression — elle est primordiale."
+      }
+    },
+    {
+      label:'Phrase de confidentialité',
+      weight: 1,
+      check:()=>/enregistr|confidential|qualité|susceptible/.test(log)?'ok':'ko',
+      comments:{
+        ok:"Vous avez bien annoncé que l'appel pouvait être enregistré, dès la prise de contact.",
+        ko:"La phrase de confidentialité n'a pas été prononcée. Elle doit être dite après la présentation."
+      }
+    },
+    {
+      label:'Identification de la cliente',
+      weight: 1,
+      check:()=>/nom|dossier|commande|référence|numéro|fontaine|mr-/i.test(log)?'ok':'ko',
+      comments:{
+        ok:'Vous avez demandé l\'identité ou le numéro de commande pour accéder au dossier.',
+        ko:"La cliente n'a pas été identifiée. Sans dossier, impossible de traiter efficacement la demande."
+      }
+    },
+    {
+      label:'Ouverture & écoute',
+      weight: 1,
+      check:()=>{
+        if(/que puis-je faire pour vous|que puis je faire/i.test(log)) return 'ok';
+        if(/faire pour vous|vous aider|motif|raison/i.test(log)) return 'partial';
+        return 'ko';
+      },
+      comments:{
+        ok:'Vous avez utilisé la bonne question ouverte pour inviter la cliente à s\'exprimer.',
+        partial:'Vous avez ouvert l\'échange, mais la formule clé "Que puis-je faire pour vous ?" était attendue.',
+        ko:"Aucune invitation à s'exprimer détectée. La question ouverte est le cœur de l'étape 2."
+      }
+    },
+    {
+      label:'Reformulation',
+      weight: 2,
+      check:()=>{
+        if(/vous me dites|si je (vous )?comprends|autrement dit|vous n.avez pas reçu|vous souhaitez savoir/i.test(log)) return 'ok';
+        if(/donc vous|c.est bien|bien cela|c.est ça/i.test(log)) return 'partial';
+        return 'ko';
+      },
+      comments:{
+        ok:'Bonne reformulation — vous avez montré à la cliente qu\'elle avait été écoutée et comprise.',
+        partial:'Reformulation partielle — restituez les éléments clés avant de répondre.',
+        ko:"Aucune reformulation détectée. C'est une étape clé pour valider votre compréhension."
+      }
+    },
+    {
+      label:'Réponse sur la disponibilité du colis',
+      weight: 2,
+      check:()=>{
+        if(/48 heure|deux jours|encore disponible|toujours disponible/.test(log)) return 'ok';
+        if(/disponible|point relay|aller chercher|récupérer/.test(log)) return 'partial';
+        return 'ko';
+      },
+      comments:{
+        ok:"Vous avez clairement informé la cliente que son colis est disponible encore 48 heures — information rassurante et précise.",
+        partial:'Vous avez évoqué la disponibilité sans préciser le délai de 48 heures, pourtant essentiel.',
+        ko:"L'information sur la disponibilité du colis n'a pas été communiquée — c'est la réponse clé attendue."
+      }
+    },
+    {
+      label:'Explication sur les e-mails',
+      weight: 1,
+      check:()=>{
+        if(/spam|courrier indésirable|adresse mail|de votre côté|bien envoyé|bien parti|votre côté/.test(log)) return 'ok';
+        if(/mail|email|e-mail|message|notification/.test(log)) return 'partial';
+        return 'ko';
+      },
+      comments:{
+        ok:"Vous avez bien expliqué que les e-mails ont été envoyés par Mondial Relay et orienté la cliente vers une vérification de son côté.",
+        partial:"Vous avez abordé la question des e-mails mais sans préciser que Mondial Relay les avait bien envoyés.",
+        ko:"La question des e-mails non reçus n'a pas été traitée — la cliente attendait une explication sur ce point."
+      }
+    },
+    {
+      label:'Langage positif & professionnalisme',
+      weight: 2,
+      check:()=> langageResult,
+      comments:{
+        ok: langageComment,
+        partial: langageComment,
+        ko: langageComment
+      }
+    }
+  ];
+
+  const results=criteria.map(c=>({...c,result:c.check()}));
+  const score=results.reduce((acc,r)=>acc+(r.result==='ok'?r.weight:r.result==='partial'?r.weight*0.5:0),0);
+  const total=12;
+  const pct=Math.round(score/total*100);
+  const bandClass=pct>=75?'excellent':pct>=50?'bien':'insuffisant';
+  const scoreLabel=pct>=75?'Très bon appel !':pct>=50?'Appel correct — des points à consolider':'Des étapes importantes ont été manquées';
+
+  const iconOk='<svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5l3 3 6-6" stroke="#2c7a50" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const iconPartial='<svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 3v3.5" stroke="#b08010" stroke-width="1.5" stroke-linecap="round"/><circle cx="6.5" cy="10" r="1" fill="#b08010"/></svg>';
+  const iconKo='<svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M3 3l7 7M10 3l-7 7" stroke="#8b1a1a" stroke-width="1.5" stroke-linecap="round"/></svg>';
+
+  const rowsHTML=results.map(r=>{
+    const pts = r.result==='ok'?r.weight:r.result==='partial'?r.weight*0.5:0;
+    const ptsLabel = `<span style="font-size:11px;font-weight:500;margin-left:6px;padding:1px 7px;border-radius:10px;background:${r.result==='ok'?'#e8f4ee':r.result==='partial'?'#fff8e0':'#fde8e8'};color:${r.result==='ok'?'#2c7a50':r.result==='partial'?'#b08010':'#8b1a1a'}">${pts}/${r.weight} pt${r.weight>1?'s':''}</span>`;
+    return `<div class="eval-row">
+      <div class="eval-icon ${r.result}">${r.result==='ok'?iconOk:r.result==='partial'?iconPartial:iconKo}</div>
+      <div style="flex:1">
+        <div class="eval-crit" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px">${r.label}${ptsLabel}</div>
+        <div class="eval-comment">${r.comments[r.result]}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const scoreRounded = Math.round(score*2)/2;
+  const scoreDisplay = scoreRounded+'/12';
+  const panel=document.getElementById('eval-panel');
+  panel.innerHTML=`
+    <div class="eval-title">Évaluation de l'appel</div>
+    <div class="eval-sub">Bilan détaillé de votre simulation, critère par critère.</div>
+    <div class="score-band ${bandClass}">
+      <div class="score-circle ${bandClass}">${scoreDisplay}</div>
+      <div>
+        <div class="score-text">${scoreLabel}</div>
+        <div class="score-detail">${scoreDisplay} — durée : ${document.getElementById('timer').textContent}</div>
+      </div>
+    </div>
+    <div class="eval-rows">${rowsHTML}</div>
+    <div style="background:#ede9fe;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:12px;color:#6c3bb5;display:flex;align-items:flex-start;gap:7px;line-height:1.55">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;margin-top:1px"><circle cx="8" cy="8" r="7" stroke="#7a3b8c" stroke-width="1.3"/><path d="M8 7v5" stroke="#7a3b8c" stroke-width="1.3" stroke-linecap="round"/><circle cx="8" cy="5" r="1" fill="#7a3b8c"/></svg>
+      <span><strong style="color:#7a3b8c">Important :</strong> Téléchargez votre bilan avant de recommencer — seule cette première simulation sera prise en compte pour la notation. Les simulations suivantes sont libres et servent uniquement à vous entraîner.</span>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button class="btn-pdf" id="btn-pdf" onclick="generatePDF()">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="flex-shrink:0"><path d="M3 2h6l3 3v7a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="white" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 2v3h3" stroke="white" stroke-width="1.2" stroke-linejoin="round"/><path d="M4.5 8h5M4.5 10h3" stroke="white" stroke-width="1.2" stroke-linecap="round"/></svg>
+        Télécharger mon bilan (notation)
+      </button>
+      <button class="btn-restart" id="btn-restart" onclick="restartSim()" style="opacity:0.35;cursor:not-allowed" disabled title="Téléchargez d'abord votre bilan avant de recommencer">S'entraîner à nouveau</button>
+    </div>`;
+  panel.className='eval-panel show';
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
+
+  window._evalResults = results;
+  window._evalScore = scoreDisplay;
+  window._evalLabel = scoreLabel;
+  window._evalDuration = document.getElementById('timer').textContent;
+}
+
+function restartSim(){
+  if(!pdfDownloaded) return;
+  location.reload();
+}
+
+window.addEventListener('load',()=>{
+  const ta=document.getElementById('chat-input');
+  if(ta){
+    ta.addEventListener('paste',e=>{ e.preventDefault(); showPasteWarning(ta); });
+    ta.addEventListener('drop',e=>{ e.preventDefault(); showPasteWarning(ta); });
+    ta.addEventListener('keydown',e=>{
+      if((e.ctrlKey||e.metaKey)&&(e.key==='v'||e.key==='V')){ e.preventDefault(); showPasteWarning(ta); }
+    });
+  }
+});
+
+function showPasteWarning(ta){
+  let warn = ta.parentElement.querySelector('.paste-warn');
+  if(!warn){
+    warn = document.createElement('div');
+    warn.className = 'paste-warn';
+    warn.style.cssText = 'font-size:11.5px;color:#8b1a1a;background:#fff0f0;border:0.5px solid #f5b8b8;border-radius:6px;padding:5px 10px;margin-top:5px;display:flex;align-items:center;gap:5px;line-height:1.4';
+    warn.innerHTML = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M6 1L1 11h10L6 1z" stroke="#8b1a1a" stroke-width="1.2" stroke-linejoin="round"/><path d="M6 5v3" stroke="#8b1a1a" stroke-width="1.2" stroke-linecap="round"/><circle cx="6" cy="9.5" r=".6" fill="#8b1a1a"/></svg> Le copier-coller est désactivé — rédigez votre réponse avec vos propres mots.';
+    ta.parentElement.appendChild(warn);
+  }
+  warn.style.display = 'flex';
+  clearTimeout(warn._timer);
+  warn._timer = setTimeout(()=>{ warn.style.display = 'none'; }, 3500);
+}
+
+function generatePDF(){
+  const btn = document.getElementById('btn-pdf');
+  btn.disabled = true;
+  btn.textContent = 'Génération…';
+
+  const results = window._evalResults;
+  const scoreDisplay = window._evalScore;
+  const scoreLabel = window._evalLabel;
+  const duration = window._evalDuration;
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('fr-FR') + ' à ' + now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+
+  const transcriptHTML = fullLog.map(msg => {
+    const isConseiller = msg.role === 'conseiller';
+    const label = isConseiller ? 'Conseiller' : 'Marie Fontaine (cliente)';
+    const side = isConseiller ? 'right' : 'left';
+    const bg = isConseiller ? '#e8f4ee' : '#f0f0f0';
+    const border = isConseiller ? '#4a9a72' : '#ccc';
+    const labelColor = isConseiller ? '#2c7a50' : '#666';
+    return `<div style="display:flex;flex-direction:column;align-items:flex-${side};margin-bottom:10px;max-width:100%">
+      <div style="font-size:10px;font-weight:600;color:${labelColor};margin-bottom:3px;text-align:${side}">${label}</div>
+      <div style="background:${bg};border:1px solid ${border};border-radius:8px;padding:8px 12px;font-size:11.5px;line-height:1.6;color:#1a1a1a;max-width:85%;word-break:break-word">${msg.text.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+    </div>`;
+  }).join('');
+
+  const evalHTML = results.map(r => {
+    const pts = r.result==='ok'?r.weight:r.result==='partial'?r.weight*0.5:0;
+    const bg = r.result==='ok'?'#e8f4ee':r.result==='partial'?'#fff8e0':'#fde8e8';
+    const border = r.result==='ok'?'#b8d8c8':r.result==='partial'?'#e8d898':'#f5b8b8';
+    const dotBg = r.result==='ok'?'#4a9a72':r.result==='partial'?'#e6a817':'#d9534f';
+    const symbol = r.result==='ok'?'✓':r.result==='partial'?'!':'✗';
+    return `<div style="background:${bg};border:1px solid ${border};border-radius:8px;padding:10px 12px;margin-bottom:7px;display:flex;align-items:flex-start;gap:10px">
+      <div style="width:22px;height:22px;border-radius:50%;background:${dotBg};color:white;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">${symbol}</div>
+      <div style="flex:1">
+        <div style="font-size:11.5px;font-weight:600;color:#1a1a1a;margin-bottom:3px;display:flex;align-items:center;gap:8px">${r.label} <span style="font-size:10.5px;background:white;border:1px solid ${border};border-radius:10px;padding:1px 7px;color:#444">${pts}/${r.weight} pt${r.weight>1?'s':''}</span></div>
+        <div style="font-size:11px;color:#555;line-height:1.55">${r.comments[r.result]}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const scoreParts = scoreDisplay.split('/');
+  const scoreRatio = parseFloat(scoreParts[0]) / parseFloat(scoreParts[1]);
+  const scoreBg = scoreRatio >= 0.75 ? '#e8f4ee' : scoreRatio >= 0.5 ? '#fff8e0' : '#fde8e8';
+  const scoreBorder = scoreRatio >= 0.75 ? '#b8d8c8' : scoreRatio >= 0.5 ? '#e8d898' : '#f5b8b8';
+  const scoreCircleBg = scoreRatio >= 0.75 ? '#4a9a72' : scoreRatio >= 0.5 ? '#e6a817' : '#d9534f';
+
+  const html = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Bilan simulation — Mondial Relay</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,sans-serif;background:white;color:#1a1a1a;font-size:12px}
+  .header{background:#2c7a50;color:white;padding:16px 24px 12px}
+  .header-title{font-size:16px;font-weight:700;margin-bottom:4px}
+  .header-sub{font-size:10px;opacity:.85}
+  .purple-bar{height:4px;background:#7a3b8c}
+  .body{padding:20px 24px}
+  .section-title{font-size:13px;font-weight:700;color:#7a3b8c;margin:20px 0 10px;padding-bottom:5px;border-bottom:1px solid #e0d8f0}
+  .section-title:first-of-type{margin-top:0}
+  .score-band{background:${scoreBg};border:1px solid ${scoreBorder};border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:16px;margin-bottom:16px}
+  .score-circle{width:50px;height:50px;border-radius:50%;background:${scoreCircleBg};color:white;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .footer{margin-top:24px;padding-top:10px;border-top:1px solid #ddd;font-size:9px;color:#999;display:flex;justify-content:space-between}
+  @media print{
+    body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .no-print{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-title">Simulation — Appel entrant Mondial Relay</div>
+  <div class="header-sub">TMK Performances &nbsp;·&nbsp; GRC Jour n°1 &nbsp;·&nbsp; ${dateStr}</div>
+</div>
+<div class="purple-bar"></div>
+<div class="body">
+
+  <div style="text-align:center;margin-bottom:16px" class="no-print">
+    <p style="font-size:12px;color:#555;margin-bottom:10px">Ouvrez ce fichier dans votre navigateur, puis cliquez sur le bouton ci-dessous ou faites <strong>Ctrl+P</strong> (ou Cmd+P sur Mac) et choisissez <strong>"Enregistrer en PDF"</strong>.</p>
+    <button onclick="window.print()" style="background:#2c7a50;color:white;border:none;border-radius:8px;padding:9px 24px;font-size:13px;font-weight:600;cursor:pointer">Imprimer / Enregistrer en PDF</button>
+  </div>
+
+  <div class="section-title">Résultat de la simulation</div>
+  <div class="score-band">
+    <div class="score-circle">${scoreDisplay}</div>
+    <div>
+      <div style="font-size:13px;font-weight:600;color:#1a1a1a">${scoreLabel}</div>
+      <div style="font-size:11px;color:#555;margin-top:3px">Durée de l'appel : ${duration}</div>
+    </div>
+  </div>
+
+  <div class="section-title">Transcription de l'appel</div>
+  ${transcriptHTML}
+
+  <div class="section-title">Évaluation détaillée</div>
+  ${evalHTML}
+
+  <div class="footer">
+    <span>TMK Performances — Simulation GRC Jour n°1</span>
+    <span>Document généré le ${dateStr}</span>
+  </div>
+</div>
+</body>
+</html>`;
+
+  const blob = new Blob([html], {type: 'text/html;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'bilan_simulation_appel_entrant.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+  pdfDownloaded = true;
+  btn.disabled = true;
+  btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="flex-shrink:0"><path d="M2 6.5l3 3 6-6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Bilan téléchargé';
+  btn.style.background = '#5a7a6a';
+  btn.style.cursor = 'default';
+  btn.title = 'Vous avez déjà téléchargé votre bilan de notation';
+
+  const restartBtn = document.getElementById('btn-restart');
+  if(restartBtn){
+    restartBtn.disabled = false;
+    restartBtn.style.opacity = '1';
+    restartBtn.style.cursor = 'pointer';
+    restartBtn.title = '';
+  }
+}
+</script>
+</body>
+</html>
